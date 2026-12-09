@@ -1,0 +1,58 @@
+---
+title: Energy Management
+description: Understand energy domains and what the EMS view shows you.
+---
+
+Energy management lets NEXUS coordinate a group of devices so they work together — charging when there is energy to spare, and easing off when there is not. This page explains what an energy domain is, what the **EMS** view shows you, and what you can set.
+
+## What is an energy domain (EMS domain)?
+
+An **energy domain** is a group of devices managed together. An EMS domain has a
+built-in EMS Controller, which controls the connected devices and lets you set
+the domain's energy restrictions.
+
+Domains can be nested. A domain can contain sub-domains, and a parent domain can reference them.
+
+## What is a UEN (Unified Energy Node)?
+
+**UEN** (Unified Energy Node) — any Nexnode that produces or consumes energy and
+can be controlled.
+
+A UEN has at least one of the following features:
+
+- **source** — produces energy.
+- **battery** — stores energy.
+- **load** — consumes energy.
+
+Besides UENs, auxiliary nodes can be attached too:
+
+- **meter** — measures only; it is never controlled.
+- **forecast** — a weather or energy-price forecast provider.
+- **utility** — an energy provider with flexible tariffs.
+
+## What the EMS view shows
+
+Open **EMS** from the main menu to see the live picture for a domain:
+
+- Domain tabs, so you can switch between domains.
+- The live status of each attached device.
+- The planned schedule for each controllable device.
+- A congestion traffic light.
+- The domain's energy-weighted battery level.
+
+<Image src="/assets/ems-domain.png" alt="The EMS view for an energy domain, showing device status and the planned schedule" width={900} />
+
+## What you can set
+
+From the EMS view you can adjust how a domain behaves:
+
+- **Warning**, **alarm** and **export** limits (in watts).
+- A per-device **priority** — higher is served first, lower is shed first.
+- Battery **minimum reserve** and **maximum charge** levels.
+- Domain battery targets.
+- A schedule.
+- A domain load slider to simulate the site's passive load.
+
+## Related
+
+- [The Dashboard](/dashboard)

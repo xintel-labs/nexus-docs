@@ -1,0 +1,36 @@
+{
+  "$schema": "https://docs.page/schema.json",
+  "name": "NEXUS",
+  "description": "NEXUS user guide: what NEXUS does and how to use it.",
+  "logo": {
+    "light": "/assets/nexus-logo.svg",
+    "dark": "/assets/nexus-logo.svg"
+  },
+  "favicon": "/assets/nexus-logo.svg",
+  "theme": {
+    "primary": "#2f9e8f"
+  },
+  "content": {
+    "showPageTitle": true,
+    "zoomImages": true
+  },
+  "sidebar": [
+    {
+      "group": "Overview",
+      "icon": "book",
+      "pages": [
+        { "title": "Introduction", "href": "/" },
+        { "title": "Getting Started", "href": "/getting-started" }
+      ]
+    },
+    {
+      "group": "Using NEXUS",
+      "icon": "compass",
+      "pages": [
+        { "title": "The Dashboard", "href": "/dashboard" },
+        { "title": "Energy Management", "href": "/energy-management" },
+        { "title": "Settings & Maintenance", "href": "/settings" }
+      ]
+    }
+  ]
+}

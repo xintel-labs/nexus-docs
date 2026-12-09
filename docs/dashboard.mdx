@@ -1,0 +1,60 @@
+---
+title: The Dashboard
+description: A tour of the main areas of the NEXUS dashboard.
+---
+
+The dashboard is the home screen of NEXUS. The main menu on the left takes you to every area of the system, from live device views to settings. This page is a quick tour of what each area is for.
+
+## Dashboards
+
+This is your home screen: a live grid of device cards, one per device. Each card shows the device's status as a coloured dot and lets you switch it on or off and reset its alarm. You can create, rename and delete canvas tabs to organise your devices (the last tab cannot be deleted), and add and arrange widgets on each one. Status colours: grey means offline, grey blinking means maintenance or locally controlled, light blue means off, green blinking means starting up or shutting down, light green means running with a health issue, and green means running normally.
+
+## SCADA
+
+SCADA is a supervisory canvas where you place widgets — device cards, EMS controller cards, power-envelope sliders and kW threshold lights — over a background schematic. Values update live as your system runs. You can create and delete views, change the background, and drag widgets into place in an in-browser editor.
+
+## EMS
+
+EMS is where energy management happens. See [Energy Management](/energy-management) for the full tour.
+
+## Nexnode List
+
+The Nexnode List is the list of your devices, showing status, area, geolocation and operation mode. You can create, rename and delete devices, filter and search the list, and organise devices by area and group.
+
+<Image src="/assets/nexnode-list.png" alt="The Nexnode List showing devices with their status, area and operation mode" width={900} />
+
+## Endpoints
+
+Endpoints shows, for each device, the list of endpoints — their name, unit and direction — along with the available commands. You can inspect live values and details here.
+
+## Adapters
+
+Adapters is a read-only catalog of adapters: the definitions of how a device's values are read and written. Use the search to find one by vendor or product.
+
+## Device Palette
+
+The Device Palette is a read-only catalog of device templates you can instantiate. To actually add a device, use the Add Device wizard under **Settings → Matter Controller**.
+
+## IronPLC
+
+IronPLC is where you write and edit the control logic that runs on your devices. A live variable table shows recent values as your logic runs.
+
+## CONNEX
+
+CONNEX is the optional NEXUS peer-to-peer framework. It syncs device templates and adapters between nodes and our cloud instance, and enables advanced EMS features such as energy sharing with neighbours. You can start and stop the connector and see its status.
+
+## Logs / Alarms
+
+Logs / Alarms has three tabs. Logs lets you filter by severity and source and export entries. Alarms shows active, acknowledged and historical alarms, where you can acknowledge or clear them. Recorder covers recording policy and maintenance. A badge in the top bar shows how many alarms are unacknowledged.
+
+<Image src="/assets/logs-alarms.png" alt="The Alarms tab showing a list of active alarms with acknowledge and clear actions" width={900} />
+
+## Settings
+
+Settings is where you configure the system. See [Settings & Maintenance](/settings) for the full tour.
+
+## Related
+
+- [Getting Started](/getting-started)
+- [Energy Management](/energy-management)
+- [Settings & Maintenance](/settings)

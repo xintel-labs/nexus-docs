@@ -1,0 +1,44 @@
+---
+title: Settings & Maintenance
+description: Configure the system, check its status, and manage backups.
+---
+
+**Settings** is where you configure and maintain NEXUS — check that everything is healthy, add devices, organise them, and keep your data safe. This page gives a short tour of each area.
+
+## System status
+
+See the live connection state and scan count, a **last scan** card, and a card that flags any tasks that ran over time. A performance table shows memory and CPU per app.
+
+## Matter Controller
+
+Add and commission new devices — physical (Wi-Fi, Thread or on-network) or virtual. Browse a searchable list of devices, view the system's identity and setup code, open or close the pairing window, and manage linked controllers.
+
+## Nexnode operation
+
+Assign an operation mode and on/off ramp sequences per device, and edit the status catalog. The **Health Bits** view is read-only, and there is a global switch to suppress offline alarms.
+
+## Areas, groups and geolocations
+
+Create, edit and delete the catalogs used to organise devices. Geolocations have one default, with a per-device override.
+
+<Image src="/assets/settings.png" alt="The Areas and Groups catalogs in Settings" width={900} />
+
+## Simulations
+
+Create, edit and delete simulations. Set a default and toggle sliders.
+
+## Backup and restore
+
+Create a backup archive, which is saved locally and downloaded. List and verify archives by checksum, then set retention and prune. Restore is offline only — stop the system first — and is all-or-nothing. Treat archives as secrets.
+
+## Upgrade
+
+See the running build version and upload a signed release bundle for air-gapped installation. A pending-upgrade marker shows when an upgrade is waiting, and the system rolls back automatically on failure. You can also roll back manually.
+
+## General
+
+Enable or disable the top-level apps (**SCADA**, **EMS**, **IronPLC**, **CONNEX**). Adjust system thresholds and connection settings. Under dashboard maintenance, remove cards for deleted devices.
+
+## Related
+
+- [The Dashboard](/dashboard)

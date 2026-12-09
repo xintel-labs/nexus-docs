@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="NEXUS">
+  <defs>
+    <radialGradient id="nexus-fill" cx="50%" cy="45%" r="68%">
+      <stop offset="0%" stop-color="#f7d7a3" />
+      <stop offset="42%" stop-color="#d8ecc9" />
+      <stop offset="100%" stop-color="#7fd6c2" />
+    </radialGradient>
+    <linearGradient id="nexus-edge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#a8f0dc" />
+      <stop offset="50%" stop-color="#f3c98f" />
+      <stop offset="100%" stop-color="#7fd6c2" />
+    </linearGradient>
+    <filter id="nexus-soft" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="1.1" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Outer hexagon with the teal-to-warm gradient. -->
+  <path
+    d="M32 2 L58 17 L58 47 L32 62 L6 47 L6 17 Z"
+    fill="url(#nexus-fill)"
+    stroke="url(#nexus-edge)"
+    stroke-width="2.5"
+    stroke-linejoin="round"
+    filter="url(#nexus-soft)"
+  />
+
+  <!-- Concentric dark rings from the mark. -->
+  <path
+    d="M32 9 L51.5 20.5 L51.5 43.5 L32 55 L12.5 43.5 L12.5 20.5 Z"
+    fill="none"
+    stroke="#2f5d5a"
+    stroke-width="3"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M32 16 L45 23.5 L45 40.5 L32 48 L19 40.5 L19 23.5 Z"
+    fill="none"
+    stroke="#2f5d5a"
+    stroke-width="2.5"
+    stroke-linejoin="round"
+  />
+</svg>
