@@ -8,6 +8,8 @@ This repository is the source for the NEXUS user guide. It is intentionally
 it, from the end user's point of view. It does not describe internal
 architecture or implementation details.
 
+**Live site:** <https://docs.page/xintel-labs/nexus-docs/>
+
 ## Layout
 
 - `docs.json` — site configuration (name, logo, theme, sidebar).
@@ -36,7 +38,8 @@ npx @docs.page/cli preview
 ## Publishing
 
 `docs.page` publishes directly from this public GitHub repository. Push to the
-default branch and the site is served at `https://docs.page/{owner}/nexus-docs`.
+default branch and the site is served at
+<https://docs.page/xintel-labs/nexus-docs/>.
 
 ## Editing guidelines
 

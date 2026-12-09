@@ -3,10 +3,10 @@
   "name": "NEXUS",
   "description": "NEXUS user guide: what NEXUS does and how to use it.",
   "logo": {
-    "light": "/assets/nexus-logo.svg",
-    "dark": "/assets/nexus-logo.svg"
+    "light": "assets/nexus-logo.svg",
+    "dark": "assets/nexus-logo.svg"
   },
-  "favicon": "/assets/nexus-logo.svg",
+  "favicon": "assets/nexus-logo.svg",
   "theme": {
     "primary": "#2f9e8f"
   },
