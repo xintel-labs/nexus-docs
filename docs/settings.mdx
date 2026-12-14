@@ -5,6 +5,23 @@ description: Configure the system, check its status, and manage backups.
 
 **Settings** is where you configure and maintain NEXUS — check that everything is healthy, add devices, organise them, and keep your data safe. This page gives a short tour of each area.
 
+## Authentication
+
+NEXUS asks you to log in before you can use it. On a **fresh system** the first login creates a default administrator account:
+
+- **Username:** `admin`
+- **Password:** `admin`
+
+Change this password straight away — before you connect the system to any network. Until you do, NEXUS shows a **"default password"** warning. You can change it in **Settings → ACL & Auth**.
+
+NEXUS has three roles:
+
+- **demo** — read-only: view telemetry, dashboards and logs, and acknowledge alarms.
+- **operator** — everything demo can do, plus control devices, write setpoints and manage schedules.
+- **admin** — everything, plus programs, the registry, diagnostics, backup, upgrade and user management.
+
+An admin can create and manage users and API tokens. Headless clients (adapters, scripts) sign in with an API token instead of a password.
+
 ## System status
 
 See the live connection state and scan count, a **last scan** card, and a card that flags any tasks that ran over time. A performance table shows memory and CPU per app.
@@ -25,7 +42,7 @@ Create, edit and delete the catalogs used to organise devices. Geolocations have
 
 ## Simulations
 
-Create, edit and delete simulations. Set a default and toggle sliders.
+A **simulation** is a small script that feeds a virtual device with live values, so you can run and demo the whole system without real hardware. Create, edit and delete simulations here, set a default, and toggle sliders. To build one — and for the full script reference — see [Simulations](/simulations).
 
 ## Backup and restore
 

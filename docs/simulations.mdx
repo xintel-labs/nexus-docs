@@ -1,0 +1,240 @@
+---
+title: Simulations
+description: Build a simulation to run and demo NEXUS without real hardware.
+---
+
+A **simulation** is a small script that feeds a virtual device with live values. Every second NEXUS runs the script and applies what it writes, so a device with no real hardware — an energy domain, a forecast, a tariff, a plug — still shows live data. Simulation is the one feature with a complete, end-to-end use case today: it lets you run and demo the whole EMS and SCADA stack without real hardware.
+
+## How a simulation runs
+
+- **Every second.** One script runs per device, once per second.
+- **Only in simulation mode.** The script drives the device only while its operation mode is `simulation`. In any other mode the operator or the automation owns the device, and the script does not run.
+- **Sandboxed.** The script sees only its own device and can call only the functions listed below. Its writes are applied after the script finishes.
+- **Yields to you.** If you change a value — a slider, a command — the simulation leaves it alone until the device leaves simulation mode. It never overwrites what you just set.
+
+## Build a simulation
+
+1. Open **Settings → Simulations**.
+2. Click **+** and fill in the form:
+   - **Name** and **Description**.
+   - **Scope** — `global` (usable on any device) or `device` (chosen per device).
+   - **Enabled** — whether the script may run.
+   - **Default** — the fallback script for devices with none selected.
+   - **Active Sliders** — show the device's demo sliders while this simulation runs.
+   - **Rhai script** — the code (see below).
+3. Select the simulation on a device, or mark it **Default**.
+4. Switch the device to **simulation** mode.
+5. Watch the values update on the dashboard, SCADA and EMS views.
+
+### A minimal script
+
+```rhai
+// Runs once per second while the device is in simulation mode.
+node.set_status("RUN");
+
+for e in metrics {
+    if e.direction == "plc_to_matter" {
+        set(e.name, e.nominal);
+    }
+}
+```
+
+## The script API
+
+The script runs once per second in a sandboxed engine. It reads the objects below and calls the functions; NEXUS buffers every write and applies it after the script returns.
+
+### Scope objects
+
+| Name | Type | Present | Meaning |
+| --- | --- | --- | --- |
+| `sim_api` | int | always | API version. `2` on the current host. |
+| `tick` | int | always | 1-based scan counter. |
+| `metrics` | list | always | The device's scalar metrics. |
+| `structs` | list | always | The device's struct/list attributes. |
+| `commands` | list | always | Commands fired since the last tick. |
+| `node` | map | always | The running device. |
+| `endpoints` | list | always | The device's endpoints (scalars and structs). |
+| `domain` | map | when the device is an energy domain | Domain aggregates and physical inputs. |
+| `uen` | map | when the device is a UEN of an EMS domain | The device's UEN entity. |
+| `has_power_setpoint` | bool | always | Alias of `uen.has_power_setpoint`. |
+| `power_setpoint` | float | always | Alias of `uen.power_setpoint` (W, signed). |
+| `dispatch_active` | bool | always | Alias of `uen.dispatch_active`. |
+
+### `node`
+
+| Member | Kind | Meaning |
+| --- | --- | --- |
+| `node.nxn` | read | Stable device id. |
+| `node.name` | read | Display name. |
+| `node.mode` | read-only | `off` / `auto` / `manual` / `auto_override` / `simulation`. You can check it but not change it. |
+| `node.status` | read | Current status code. |
+| `node.warnings` | read | Active warning names. |
+| `node.alarms` | read | Active alarm names. |
+| `node.now` | read | Epoch seconds. |
+| `node.dt` | read | Seconds since the last tick (`1.0`). |
+
+Functions:
+
+| Call | Effect |
+| --- | --- |
+| `node.is_mode("simulation")` | `true` when the device is in simulation mode. |
+| `node.health()` | `#{ warning: [names…], alarm: [names…] }`. |
+| `node.set_status(code)` | Set the status by code (validated; unknown falls back to `RUN`). |
+| `node.set_warning(name, on)` | Set or clear a warning by name. |
+| `node.set_alarm(name, on)` | Set or clear an alarm by name. |
+
+### `domain`
+
+Present when the device is an energy domain.
+
+Reads (each present only if declared): `domain.grid_power`, `domain.cons_power`, `domain.source_power`, `domain.domain_load`, `domain.soc_domain`, `domain.effective_warning`, `domain.child_budget`, `domain.uncontrolled_load`, `domain.capability_min`, `domain.capability_max`, `domain.envelope_min`, `domain.envelope_max`, `domain.ems_status`.
+
+Writes — the physical-input whitelist (`domain.set(name, value)`; unknown names are ignored):
+
+| Name | Metric |
+| --- | --- |
+| `"source_power"` | `domain.source_power` |
+| `"domain_load"` | `domain.domain_load` |
+| `"battery_charge_power"` | `domain.battery_charge_power` |
+| `"battery_discharge_power"` | `domain.battery_discharge_power` |
+| `"domain_load_input"` | `domain.domain_load_input` |
+| `"pv_generation"` | `domain.pv_generation` (demo alias) |
+| `"house_load"` | `domain.house_load` (demo alias) |
+| `"battery_charge"` | `battery.charge_power` (demo alias) |
+| `"battery_discharge"` | `battery.discharge_power` (demo alias) |
+| `"soc"` | `battery.soc` (demo alias) |
+
+Functions: `domain.set(name, value)` writes a whitelisted input (and yields to your own writes); `domain.get(name)` reads a property (`0.0` if absent).
+
+> A domain script must not drive a child device directly — that is the child's own simulation. It only feeds the domain's aggregate inputs.
+
+### `uen`
+
+Present when the device is a UEN of an EMS domain.
+
+| Member | Kind | Meaning |
+| --- | --- | --- |
+| `uen.role` | read | `battery` / `loadpoint` / `meter` / … |
+| `uen.entity` | read | Entity id inside the domain. |
+| `uen.priority` | read | Dispatch priority (`0` when unset). |
+| `uen.active_power` | read | ActivePower (W, signed). |
+| `uen.soc` | read | State of charge (%). |
+| `uen.has_power_setpoint` | read | Whether a setpoint is published. |
+| `uen.power_setpoint` | read | The dispatched target (W, signed). |
+| `uen.dispatch_active` | read | Whether the domain is actively dispatching. |
+| `uen.min_operating_power` | read | Minimum operating power (W, `>= 0`). |
+| `uen.hardware_min` | read | Raw hardware floor (W, `<= 0`). Negative means V2G / export capable. |
+
+Functions:
+
+| Call | Effect |
+| --- | --- |
+| `uen.set_active_power(w)` | Write the modelled ActivePower. |
+| `uen.set_soc(pct)` | Write the modelled state of charge. |
+| `uen.drive_toward(target)` | Ramp `active_power` about 1/5 of the way to `target` per tick (~5 s). |
+| `uen.soc_step(delta)` | Move state of charge by `delta`, clamped to `0..100`. |
+| `uen.get(name)` | Read a property by name. |
+| `uen.set(name, value)` | Write by name (`"active_power"` / `"soc"`). |
+
+### `metrics`, `structs`, `commands`, `endpoints`
+
+- **`metrics`** — one entry per scalar metric: `name`, `value`, `nominal`, `min`, `max`, `scale`, `toggle`, `attribute`, `cluster`, `direction`, `dtype`, `data_type`.
+- **`structs`** — one entry per struct/list attribute: `name` (`endpoint/cluster/attribute`), `endpoint`, `cluster`, `attribute`, `data_type`, `present` (guard seeds on `!present`).
+- **`commands`** — commands fired since the last tick: `endpoint`, `cluster`, `command`.
+- **`endpoints`** — the device's endpoints, so a script can address them by role instead of matching numbers. Scalar entries: `name`, `entity`, `metric`, `role`, `direction`, `cluster`, `attribute`, `dtype`, `data_type`, `writable`. Struct entries: `name`, `entity`, `metric`, `data_type`, `entry_type`, `writable`, `present`.
+
+### Functions
+
+| Call | Effect |
+| --- | --- |
+| `set(name, value)` | Write a scalar metric (subject to the write rules below). |
+| `set_struct(name, json)` | Write a struct/list attribute. `name` is `endpoint/cluster/attribute` or a unique `data_type` (e.g. `"ForecastStruct"`). The payload is validated. |
+| `set_status(code)` | Set the status by code (validated). |
+| `set_warning(bit, on)` | Set or clear a warning by bit index. |
+| `set_alarm(bit, on)` | Set or clear an alarm by bit index. |
+| `log(msg)` | Log a message (prefixed with the device id). |
+
+### What a script may write
+
+- **Scalars:** only readings with `direction == "plc_to_matter"`, plus the domain physical-input whitelist. Writes to settings and to values the device owns are ignored.
+- **Structs:** validated; a malformed payload is rejected and logged.
+- **Yields to you:** the simulation is the lowest-priority writer. It skips any value you already set (a slider, a command, or an API write) until the device leaves simulation mode.
+- **Status and health:** an unknown status code falls back to `RUN`; an unknown warning or alarm name is ignored.
+
+## Examples
+
+### A sine walk (the default simulation)
+
+```rhai
+let t = tick;
+for entry in metrics {
+    if entry.direction != "plc_to_matter" { continue; }
+    let span = abs(entry.max - entry.min);
+    let amplitude = if span / 4.0 < 10.0 { 10.0 } else { span / 4.0 };
+    set(entry.name, entry.nominal + amplitude * sin(t * 0.35 + entry.attribute * 0.1));
+}
+```
+
+### A battery ramp (the "EMS sliders" script)
+
+```rhai
+node.set_status("RUN");
+if tick == 1 && uen.soc <= 0.0 { uen.set_soc(60.0); }
+if uen.has_power_setpoint && uen.dispatch_active {
+    uen.drive_toward(uen.power_setpoint);   // ~1/5 of the error per tick → ~5 s
+}
+if uen.active_power > 0.0 { uen.soc_step(1.0); }
+else if uen.active_power < 0.0 { uen.soc_step(-1.0); }
+```
+
+> **EV chargers are not inverters.** A charger has a minimum operating power and, when its hardware floor is negative, a V2G (export) mode. The shipped EMS-sliders script resolves the power the charger can actually deliver before ramping.
+
+### A domain input generator
+
+```rhai
+let t = tick;
+domain.set("source_power", 2500.0 + 800.0 * sin(t * 0.1));
+domain.set("domain_load", 1000.0);
+domain.set("battery_charge_power", 500.0);
+domain.set("battery_discharge_power", 0.0);
+```
+
+### Status and health by name
+
+```rhai
+node.set_status("CURTAIL");
+node.set_alarm("OverTemperature", tick % 60 < 10);
+if node.alarms.contains("OverTemperature") { log("hot"); }
+```
+
+### Seeding a struct (once)
+
+```rhai
+for entry in structs {
+    if entry.present { continue; }
+    if entry.data_type == "ForecastStruct" {
+        set_struct(entry.name, "{\"forecastId\": 1, \"slots\": []}");
+    }
+}
+```
+
+## Built-in simulations
+
+| Name | Scope | What it does |
+| --- | --- | --- |
+| **Default simulation** | global | Sine walk around each reading's nominal value. |
+| **EMS sliders** | device | Drives each UEN's ActivePower toward its setpoint and steps state of charge. |
+| **Inverter sliders** | device | Keeps the inverter running; the sliders write its values. |
+| **EMS sliders (inputs only)** | device | Keeps the device running; the sliders own every value. |
+| **EMS domain demo** | device | Feeds the energy domain's physical inputs. |
+
+## Limitations
+
+- **Simulation mode only.** A device in any other mode runs no simulation. Switch it to simulation mode to see a demo.
+- **Older scripts** that match raw device numbers still work but are not portable across device types; prefer the objects above.
+- **Struct-typed commands** are not yet available to scripts.
+
+## Related
+
+- [Energy Management](/energy-management)
+- [Settings & Maintenance](/settings)

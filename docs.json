@@ -29,6 +29,7 @@
       "pages": [
         { "title": "The Dashboard", "href": "/dashboard" },
         { "title": "Energy Management", "href": "/energy-management" },
+        { "title": "Simulations", "href": "/simulations" },
         { "title": "Settings & Maintenance", "href": "/settings" }
       ]
     }
