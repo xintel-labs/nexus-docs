@@ -29,7 +29,9 @@
       "icon": "compass",
       "pages": [
         { "title": "The Dashboard", "href": "/dashboard" },
+        { "title": "SCADA", "href": "/scada" },
         { "title": "Energy Management", "href": "/energy-management" },
+        { "title": "IronPLC", "href": "/ironplc" },
         { "title": "Simulations", "href": "/simulations" },
         { "title": "Settings & Maintenance", "href": "/settings" }
       ]

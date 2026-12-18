@@ -1,0 +1,48 @@
+---
+title: SCADA
+description: Build a supervisory canvas of your site with live widgets over a background schematic.
+---
+
+**SCADA** is a supervisory canvas where you place live widgets over a background schematic of your site. Values update in real time as your system runs, so you can see the whole picture at a glance and jump straight to a device when something needs attention.
+
+<Image src="assets/scada_ems-domain_hems.webp" alt="A SCADA view of a home energy system, with live widgets over a background schematic" width={900} />
+
+## Views
+
+A SCADA view is a saved layout: a background image plus the widgets placed on it.
+
+- **Switch views** with the selector at the top right. The first view opens automatically.
+- **New view** (from the ⋮ menu or the empty-state button) asks for a name, an aspect ratio and a background image.
+- **Change background** replaces the view's background image.
+- **Delete view** removes the view, and its background if no other view uses it.
+
+## Widgets
+
+Place widgets on the canvas to show live values:
+
+| Widget | Shows |
+| --- | --- |
+| **EMS Controller light** | The domain's kW threshold light (Alarm / Warning / Active). |
+| **Nexnode card** | A small device card: name, status dot and 2–4 live values. |
+| **EMS Controller card** | The EMS Controller header (capability and domain budget) plus the Domain Load slider. |
+| **UEN Power Envelope** | A UEN's power envelope, optional details and simulation sliders. |
+| **Endpoint value** | One endpoint as a big icon, value and unit — optionally on a grey background. |
+
+Power values reported in watts are shown in kilowatts. Struct values show a one-line summary.
+
+## Editing a layout
+
+1. Open the **⋮** menu and choose **Edit layout**.
+2. Click **Add widget**, pick a type, a target device and its options — for example, which endpoints to show, or the endpoint-value background.
+3. **Drag** widgets to position them on the canvas.
+4. Select a widget to change its device, endpoints, scale or options in the settings drawer.
+5. Click **Save** to keep the layout, or **Discard** to drop your changes.
+
+## Live values and click-through
+
+Widgets read the live state stream, so they update as your devices run. In view mode, click a widget to open the device's detail popup, or the EMS Controller for an EMS widget.
+
+## Related
+
+- [The Dashboard](/dashboard)
+- [Energy Management](/energy-management)

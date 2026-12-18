@@ -72,7 +72,7 @@ If you use the NEXUS-OS scripts (recommended on an RK3588):
 sudo sh /srv/nexus-os/scripts/n1_install_nexus.sh /path/to/nexus-edge-<version>-aarch64.tar.zst
 ```
 
-Or, with the bundle's own installer (the `/opt/nexus` layout):
+Or, with the bundle's own installer (the `/srv/nexus` layout):
 
 ```sh
 sudo ./install.sh /path/to/nexus-edge-<version>-aarch64.tar.zst
@@ -87,7 +87,7 @@ journalctl -u nexus.service -f
 
 ### 3. Reach the dashboard on the LAN
 
-By default the dashboard binds to **loopback only**. To open it to your LAN, add one line and restart:
+The NEXUS-OS installer (`n1_install_nexus.sh`) already sets `NEXUS_WEB_BIND=all`, so the dashboard is reachable on your LAN. The bundle's own `install.sh` leaves the dashboard on **loopback only**; to open it to your LAN, add one line and restart:
 
 ```sh
 echo 'NEXUS_WEB_BIND=all' | sudo tee -a /etc/nexus/nexus.env
@@ -97,7 +97,7 @@ sudo systemctl restart nexus.service
 Then open `http://<server-ip>:8080` from another machine.
 
 > [!NOTE]
-> There is no remote authentication yet beyond the local login (see below), so only expose the dashboard on a trusted network.
+> NEXUS has a local login (see below), but only expose the dashboard on a trusted network.
 
 ## First login
 
@@ -107,21 +107,23 @@ The dashboard shows a login page. On a fresh install, log in with the default ad
 | --- | --- |
 | `admin` | `admin` |
 
-You are asked to **change the password immediately** — the account is not usable until you do, and the UI shows a "default password" badge while it is still in use.
+Change the password straight away — the UI shows a **"default password"** badge and warns you until you do.
 
 Additional users (operator, demo) and their roles are managed in **Settings → ACL & Auth**.
 
 ## What you see after install
 
-The bundle ships with a ready-made demo so the dashboard is populated on the first start: a set of EMS domains, commissioned devices, dashboards and simulations. You can explore it as-is, or clear it and commission your own devices.
+The bundle ships with a ready-made demo state (and demo backups under `demodata/`), so a fresh install can be populated without commissioning hardware: a set of EMS domains, commissioned devices, dashboards and simulations. You can explore it as-is, or clear it and commission your own devices.
 
 ## Updating
 
-A new release is a new bundle. On the desktop, stop the daemon, unpack the new bundle and start again. On a server, run the installer again with the new bundle — it stages the new release, takes a backup, and switches over atomically:
+A new release is a new bundle. On the desktop, stop the daemon, unpack the new bundle and start again. On a server, run the installer again with the new bundle — it unpacks the new release and re-points the `current` symlink atomically:
 
 ```sh
 sudo sh /srv/nexus-os/scripts/n1_install_nexus.sh /path/to/nexus-edge-<new-version>-aarch64.tar.zst
 ```
+
+The bundle's own `install.sh` (or `nexus-core upgrade apply`) additionally takes a pre-upgrade backup and stages the release into `/srv/nexus/releases/<version>`.
 
 You can also upload a bundle from the dashboard (**Settings → Upgrade**); NEXUS verifies it, backs up, stages it, and rolls back automatically if the new version fails to start.
 

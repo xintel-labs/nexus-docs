@@ -1,0 +1,45 @@
+---
+title: IronPLC
+description: Write and run IEC 61131-3 control logic for your site.
+---
+
+**IronPLC** is the IEC 61131-3 runtime built into NEXUS. It is where you write and edit the control logic and automations that run on your NEXUS instance. Programs are written as Structured Text (`.st`) or as a Function Block Diagram (`.fbd`), compiled to a `.iplc` container, and bound to the live values of your devices.
+
+The IronPLC menu has four tabs: **FBD Editor**, **Editor**, **Running** and **Variable Table**. There is also a **Playground** for trying out logic.
+
+## FBD Editor
+
+The graphical Function Block Diagram editor is a separate desktop app (`nexus-fbd`). It lets you place and wire device blocks, `AND`/`OR` gates, `INPUT`/`OUTPUT` terminals, Inject sources and Debug sinks on a grid-snapped canvas.
+
+- Pick a **project** from the project picker.
+- **Compile** the canvas to Structured Text and then to a `.iplc` container.
+- **Deploy** the program to the devices it references.
+- **Live debug values** are overlaid on the pins and Debug nodes while the program runs.
+- **Inject nodes** (Bool / Integer / Real) can fire once or toggle statically.
+
+<Image src="assets/nexus_fbd_editor.webp" alt="The IronPLC Function Block Diagram editor" width={900} />
+
+## Editor
+
+The **Editor** tab browses the IEC 61131-3 artifacts per device (`.st`, `.fbd`, `.iplc`) and the shared PLC projects. You can edit `.st` and `.fbd` sources; `.iplc` containers are listed but not editable.
+
+## Running
+
+The **Running** tab lists the PLC programs currently executing, with per-device scan counters and the matching project program. Use **Remove** to stop a running program and remove its deployed `program.iplc` from the device (the project artifact is kept). It also lists every compiled project artifact and the devices it is deployed to. The IronPLC menu item shows a badge with the running count.
+
+<Image src="assets/ironplc_running_programs.webp" alt="The IronPLC Running tab showing running programs and compiled artifacts" width={900} />
+
+## Variable Table
+
+The **Variable Table** tab is a live, read-only view of the in-memory State Table values, with a per-device filter and a device column.
+
+## Playground
+
+The **Playground** (linked from IronPLC) is a browser-based sandbox for trying out Structured Text. You can compile, run 10 scans, load and step, step, reset, and inspect diagnostics and variables. It has a file picker for the playground's `.st` sources and saves both the source and the compiled `.iplc` there — never into your projects.
+
+<Image src="assets/ironplc_playground.webp" alt="The IronPLC Playground" width={900} />
+
+## Related
+
+- [The Dashboard](/dashboard)
+- [Settings & Maintenance](/settings)

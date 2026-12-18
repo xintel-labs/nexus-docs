@@ -9,9 +9,23 @@ The dashboard is the home screen of NEXUS. The main menu on the left takes you t
 
 This is your home screen: a live grid of device cards, one per device. Each card shows the device's status as a coloured dot and lets you switch it on or off and reset its alarm. You can create, rename and delete canvas tabs to organise your devices (the last tab cannot be deleted), and add and arrange widgets on each one. Status colours: grey means offline, grey blinking means maintenance or locally controlled, light blue means off, green blinking means starting up or shutting down, light green means running with a health issue, and green means running normally.
 
+### Single Nexnode Popup view
+
+Click a device card to open its popup. The main window shows the device's live values, with segment tabs (Main, Solar, Battery, Grid) for composed devices, a power ON/OFF button, and a menu for more actions.
+
+The side panels open from the buttons along the top:
+
+- **All Sensors** — every sensor value the device exposes.
+- **Settings** — editable settings: area, groups, simulation, and for EMS devices the domain and energy-node settings (priority, hardware limits, battery capacity, power setpoint).
+- **Commands** — the commands the device accepts.
+- **Sequences** — the on/off ramp sequences for the device.
+- **Health** — the device's warning and alarm bits.
+
+<Image src="assets/inverter_nexnode.webp" alt="The Nexnode popup showing a device's live values and side panels" width={900} />
+
 ## SCADA
 
-SCADA is a supervisory canvas where you place widgets — device cards, EMS controller cards, power-envelope sliders and kW threshold lights — over a background schematic. Values update live as your system runs. You can create and delete views, change the background, and drag widgets into place in an in-browser editor.
+SCADA is a supervisory canvas where you place widgets — device cards, EMS controller cards, power-envelope sliders and kW threshold lights — over a background schematic. Values update live as your system runs. You can create and delete views, change the background, and drag widgets into place in an in-browser editor. See [SCADA](/scada) for the full tour.
 
 ## EMS
 
@@ -37,9 +51,7 @@ The Device Palette is a read-only catalog of device templates you can instantiat
 
 ## IronPLC
 
-IronPLC is an IEC 61131-3 runtime application. It is where you write and edit the control logic and automations that run on your NEXUS instance. A live variable table shows recent values as your logic runs. For more information, see the [IronPLC website](https://www.ironplc.com).
-
-In the future, you can edit your automations in the graphical NEXUS FBD editor.
+IronPLC is an IEC 61131-3 runtime application. It is where you write and edit the control logic and automations that run on your NEXUS instance. Programs are written as Structured Text (`.st`) or as a Function Block Diagram (`.fbd`), and a live variable table shows recent values as your logic runs. See [IronPLC](/ironplc) for the full tour.
 
 <Image src="assets/nexus_fbd_editor.webp" alt="The graphical NEXUS FBD editor" width={900} />
 
