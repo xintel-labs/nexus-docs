@@ -1,0 +1,133 @@
+---
+title: Installation
+description: Install NEXUS on a Linux desktop or an edge server (RK3588).
+---
+
+NEXUS ships as a single, self-contained release bundle. It needs no internet access, no cloud account and no CDN — everything the node needs is inside the bundle.
+
+There are two ways to run it:
+
+- **Linux Desktop** — try NEXUS on your own workstation. One command to unpack, one to start; the dashboard opens on `http://localhost:8080`.
+- **Edge Server** — a permanent installation on an RK3588 (or any aarch64/amd64 Linux server). NEXUS runs as a systemd service, starts on boot, and is reachable on your LAN.
+
+> [!NOTE]
+> **Prototype.** NEXUS is an early prototype. Treat it as a work in progress and only expose it on a trusted network.
+
+## Requirements
+
+- A Linux machine: **x86_64** (desktop) or **aarch64** (RK3588 edge).
+- `bash`, `tar`, `zstd` and (optionally) `sha256sum` to unpack the bundle.
+- `setsid` (from `util-linux`) for the desktop launcher.
+- Two free ports: **8080** (dashboard) and **5540** (Matter).
+- A writable state directory (the desktop launcher uses `./data` beside the release).
+
+## Linux Desktop
+
+### 1. Download the bundle
+
+Download the desktop bundle for your architecture from the release page:
+
+- `nexus-edge-<version>-x86_64.tar.zst` — the release tarball
+- `nexus-edge-<version>-x86_64.run` — the same bundle as a one-file self-extractor
+
+### 2. Unpack and start
+
+The `.run` file is a self-extracting installer — one file, no separate scripts:
+
+```sh
+mkdir -p ~/nexus && cd ~/nexus
+./nexus-edge-<version>-x86_64.run     # unpacks + verifies SHA256SUMS
+./start.sh                            # starts the daemon in the background
+```
+
+Open **http://localhost:8080** in your browser.
+
+```sh
+./stop.sh                             # stop the daemon
+```
+
+If you prefer the manual flow, the tarball and helper scripts (`unpack.sh`, `start.sh`, `stop.sh`) are published side by side:
+
+```sh
+./unpack.sh
+./start.sh
+./stop.sh
+```
+
+All state lives under `./data` beside the release. To move it elsewhere, set `NEXUS_DATA_DIR`.
+
+## Edge Server (RK3588)
+
+On a server, run NEXUS as a systemd service so it starts on boot and survives reboots. The installer unpacks the bundle, creates a dedicated `nexus` user (never root), installs the service, and makes the dashboard reachable on your LAN.
+
+### 1. Download the aarch64 bundle
+
+Download `nexus-edge-<version>-aarch64.tar.zst` from the release page and copy it to the server.
+
+### 2. Install
+
+If you use the NEXUS-OS scripts (recommended on an RK3588):
+
+```sh
+sudo sh /srv/nexus-os/scripts/n1_install_nexus.sh /path/to/nexus-edge-<version>-aarch64.tar.zst
+```
+
+Or, with the bundle's own installer (the `/opt/nexus` layout):
+
+```sh
+sudo ./install.sh /path/to/nexus-edge-<version>-aarch64.tar.zst
+```
+
+Either way NEXUS is now a systemd service:
+
+```sh
+systemctl status nexus.service
+journalctl -u nexus.service -f
+```
+
+### 3. Reach the dashboard on the LAN
+
+By default the dashboard binds to **loopback only**. To open it to your LAN, add one line and restart:
+
+```sh
+echo 'NEXUS_WEB_BIND=all' | sudo tee -a /etc/nexus/nexus.env
+sudo systemctl restart nexus.service
+```
+
+Then open `http://<server-ip>:8080` from another machine.
+
+> [!NOTE]
+> There is no remote authentication yet beyond the local login (see below), so only expose the dashboard on a trusted network.
+
+## First login
+
+The dashboard shows a login page. On a fresh install, log in with the default administrator account:
+
+| Username | Password |
+| --- | --- |
+| `admin` | `admin` |
+
+You are asked to **change the password immediately** — the account is not usable until you do, and the UI shows a "default password" badge while it is still in use.
+
+Additional users (operator, demo) and their roles are managed in **Settings → ACL & Auth**.
+
+## What you see after install
+
+The bundle ships with a ready-made demo so the dashboard is populated on the first start: a set of EMS domains, commissioned devices, dashboards and simulations. You can explore it as-is, or clear it and commission your own devices.
+
+## Updating
+
+A new release is a new bundle. On the desktop, stop the daemon, unpack the new bundle and start again. On a server, run the installer again with the new bundle — it stages the new release, takes a backup, and switches over atomically:
+
+```sh
+sudo sh /srv/nexus-os/scripts/n1_install_nexus.sh /path/to/nexus-edge-<new-version>-aarch64.tar.zst
+```
+
+You can also upload a bundle from the dashboard (**Settings → Upgrade**); NEXUS verifies it, backs up, stages it, and rolls back automatically if the new version fails to start.
+
+## Troubleshooting
+
+- **Dashboard not responding right after start.** The Matter stack starts first; the web server binds a few seconds later. Wait ~5 seconds.
+- **Cannot reach the dashboard from another machine.** The dashboard binds loopback by default — set `NEXUS_WEB_BIND=all` (see above) and check your firewall allows port 8080.
+- **`slots: 0` in `/api/status`.** Expected on a fresh install with no devices: the bundle ships the catalog, not site instances. Add devices via the UI or restore a backup.
+- **Port already in use.** Set `NEXUS_WEB_PORT` / `NEXUS_MATTER_PORT`.
