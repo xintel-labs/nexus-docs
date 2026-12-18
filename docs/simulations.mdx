@@ -10,7 +10,7 @@ A **simulation** is a small script that feeds a virtual device with live values.
 - **Every second.** One script runs per device, once per second.
 - **Only in simulation mode.** The script drives the device only while its operation mode is `simulation`. In any other mode the operator or the automation owns the device, and the script does not run.
 - **Sandboxed.** The script sees only its own device and can call only the functions listed below. Its writes are applied after the script finishes.
-- **Yields to you.** If you change a value — a slider, a command — the simulation leaves it alone until the device leaves simulation mode. It never overwrites what you just set.
+- **Yields to you.** If you change a value — a slider, a command — the simulation leaves it alone until the device leaves simulation mode. It never overwrites what you just set. The one exception is the battery **state of charge** (`0x002F/0x000C`): a slider nudge is picked up and then slowly ramped back to the script's target, so the pack does not freeze at your value.
 
 ## Build a simulation
 
@@ -25,6 +25,26 @@ A **simulation** is a small script that feeds a virtual device with live values.
 3. Select the simulation on a device, or mark it **Default**.
 4. Switch the device to **simulation** mode.
 5. Watch the values update on the dashboard, SCADA and EMS views.
+
+### Test a script before saving
+
+The editor has a **Test** button next to **Save**. It compiles the script and runs one tick against a mock `sim_api = 2` scope (`node`, `domain`, `uen`, `endpoints`, `metrics`, `structs`, `commands`) — no real device is touched — and reports:
+
+- **Syntax errors** from the Rhai compiler.
+- **Runtime errors** such as an unknown method (`Function not found: …`).
+- **Warnings** such as an unknown warning/alarm name or a non-writable `uen.set(...)`.
+- The **status** the script set and the **writes** it attempted.
+
+The same check is available over the API, so a script can be validated before it is committed:
+
+```sh
+curl -s -X POST http://localhost:8080/api/simulations/validate \
+  -H 'Authorization: Bearer <token>' \
+  -H 'Content-Type: application/json' \
+  -d '{"script": "node.set_status(\"RUN\");", "dry_run": true}'
+```
+
+The response is `{ ok, compile_error, runtime_error, status, writes, struct_writes, logs, warnings }`. Set `"dry_run": false` to compile only (a syntax check without executing a tick). The API requires a token (Settings → API tokens).
 
 ### A minimal script
 
@@ -66,7 +86,7 @@ The script runs once per second in a sandboxed engine. It reads the objects belo
 | --- | --- | --- |
 | `node.nxn` | read | Stable device id. |
 | `node.name` | read | Display name. |
-| `node.mode` | read-only | `off` / `auto` / `manual` / `auto_override` / `simulation`. You can check it but not change it. |
+| `node.mode` | read-only | `off` / `auto` / `manual` / `auto_override` / `remote_control` / `maintenance` / `simulation`. You can check it but not change it. |
 | `node.status` | read | Current status code. |
 | `node.warnings` | read | Active warning names. |
 | `node.alarms` | read | Active alarm names. |
@@ -158,7 +178,7 @@ Functions:
 
 - **Scalars:** only readings with `direction == "plc_to_matter"`, plus the domain physical-input whitelist. Writes to settings and to values the device owns are ignored.
 - **Structs:** validated; a malformed payload is rejected and logged.
-- **Yields to you:** the simulation is the lowest-priority writer. It skips any value you already set (a slider, a command, or an API write) until the device leaves simulation mode.
+- **Yields to you:** the simulation is the lowest-priority writer. It skips any value you already set (a slider, a command, or an API write) until the device leaves simulation mode. The battery **state of charge** is the exception: the script reclaims it and ramps it back to its target, so a slider nudge is a temporary override.
 - **Status and health:** an unknown status code falls back to `RUN`; an unknown warning or alarm name is ignored.
 
 ## Examples
@@ -175,7 +195,7 @@ for entry in metrics {
 }
 ```
 
-### A battery ramp (the "EMS sliders" script)
+### A battery ramp (the "EMS sliders" pattern)
 
 ```rhai
 node.set_status("RUN");
@@ -227,6 +247,23 @@ for entry in structs {
 | **Inverter sliders** | device | Keeps the inverter running; the sliders write its values. |
 | **EMS sliders (inputs only)** | device | Keeps the device running; the sliders own every value. |
 | **EMS domain demo** | device | Feeds the energy domain's physical inputs. |
+
+> These are the seeded defaults. Their names and scripts are editable in **Settings → Simulations** (the demo database renames *EMS sliders* to *EMS Domain with Sliders*). A device runs the simulation selected on it, or the one marked **Default**.
+
+## Demo scripts
+
+Ready-to-use scripts live in the [`simulation_scripts/`](https://github.com/xintel-labs/nexus-docs/tree/main/simulation_scripts) folder of the docs repository. Copy a script into **Settings → Simulations** and select it on a device in simulation mode.
+
+| Script | What it does |
+| --- | --- |
+| [`sine_walk.rhai`](https://github.com/xintel-labs/nexus-docs/blob/main/simulation_scripts/sine_walk.rhai) | Sine walk around each reading's nominal value (the default simulation). |
+| [`battery_ramp.rhai`](https://github.com/xintel-labs/nexus-docs/blob/main/simulation_scripts/battery_ramp.rhai) | Ramps a UEN's ActivePower toward its setpoint and steps the state of charge. |
+| [`domain_input_generator.rhai`](https://github.com/xintel-labs/nexus-docs/blob/main/simulation_scripts/domain_input_generator.rhai) | Feeds an energy domain's physical inputs. |
+| [`ems_domain_with_sliders.rhai`](https://github.com/xintel-labs/nexus-docs/blob/main/simulation_scripts/ems_domain_with_sliders.rhai) | Full EMS-domain demo: struct seeding, ActivePower ramp, EV charger limits, state of charge. |
+| [`status_and_health.rhai`](https://github.com/xintel-labs/nexus-docs/blob/main/simulation_scripts/status_and_health.rhai) | Sets the status and raises an alarm by name. |
+| [`seed_struct.rhai`](https://github.com/xintel-labs/nexus-docs/blob/main/simulation_scripts/seed_struct.rhai) | Seeds a struct attribute once (guarded on `present`). |
+
+> The list above is maintained by hand: `docs.page` renders static MDX and cannot list repository files dynamically. When you add a script to the folder, add a row here too.
 
 ## Limitations
 

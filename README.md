@@ -15,6 +15,7 @@ architecture or implementation details.
 - `docs.json` — site configuration (name, logo, theme, sidebar).
 - `docs/*.mdx` — the guide pages.
 - `docs/assets/` — the logo and UI screenshots.
+- `simulation_scripts/` — ready-to-use Rhai demo scripts (outside `docs/`; linked from the Simulations page).
 
 ## Local workflow
 
