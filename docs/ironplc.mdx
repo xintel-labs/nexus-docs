@@ -12,8 +12,8 @@ The IronPLC menu has four tabs: **FBD Editor**, **Editor**, **Running** and **Va
 The graphical Function Block Diagram editor is a separate desktop app (`nexus-fbd`). It lets you place and wire device blocks, `AND`/`OR` gates, `INPUT`/`OUTPUT` terminals, Inject sources and Debug sinks on a grid-snapped canvas.
 
 - Pick a **project** from the project picker.
-- **Compile** the canvas to Structured Text and then to a `.iplc` container.
-- **Deploy** the program to the devices it references.
+- **Save** the program to the project it references. Projects can be edited in the text editor section.
+- **Compile** the canvas to Structured Text and then to a `.iplc` container. Embedded Function Block Diagrams (`.fbd`) are getting automatically compiled too. 
 - **Live debug values** are overlaid on the pins and Debug nodes while the program runs.
 - **Inject nodes** (Bool / Integer / Real) can fire once or toggle statically.
 
@@ -21,7 +21,10 @@ The graphical Function Block Diagram editor is a separate desktop app (`nexus-fb
 
 ## Editor
 
-The **Editor** tab browses the IEC 61131-3 artifacts per device (`.st`, `.fbd`, `.iplc`) and the shared PLC projects. You can edit `.st` and `.fbd` sources; `.iplc` containers are listed but not editable.
+The **Editor** tab browses the IEC 61131-3 artifacts per device (`.st`, `.fbd`, `.iplc`) and the shared PLC projects. You can edit `.st` and `.fbd` sources; `.iplc` containers are listed but not editable. The **New** fields creates a new project or a new file. In the Nexnode section you can change the layout of node functionblocks `functionblock.fbd`(as adding additional inputs and outputs). 
+
+> [!attention] IronPLC programs
+> Editing (`.st`) or creating (`.fbd`) files in the project or nexnode folder can break existing IronPLC programs created in the graphical Function Block Diagram editor.
 
 ## Running
 
