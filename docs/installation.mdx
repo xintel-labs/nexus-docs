@@ -18,8 +18,9 @@ There are two ways to run it:
 - A Linux machine: **x86_64** (desktop) or **aarch64** (RK3588 edge).
 - `bash`, `tar`, `zstd` and (optionally) `sha256sum` to unpack the bundle.
 - `setsid` (from `util-linux`) for the desktop launcher.
-- Two free ports: **8080** (dashboard) and **5540** (Matter).
-- A writable state directory (the desktop launcher uses `./data` beside the release).
+- Two free ports: **8080** (dashboard) and **5540** (Matter). If you enable CONNEX, the sidecar uses **8137** and the Holochain admin port **4444**.
+- A writable state directory. The desktop launcher uses the bundle's own `data/` directory; the edge installer uses `/srv/nexus/data`.
+- On an edge server: `root` (for the installer) and `systemd`.
 
 ## Linux Desktop
 
@@ -36,7 +37,7 @@ The `.run` file is a self-extracting **unpacker** — one file, no separate scri
 
 ```sh
 mkdir -p ~/nexus && cd ~/nexus
-./nexus-edge-<version>-x86_64.run     # unpacks + verifies SHA256SUMS
+./nexus-edge-<version>-x86_64.run     # unpacks into ./nexus-edge-<version>-x86_64
 cd nexus-edge-<version>-x86_64
 ./start.sh                            # starts the daemon in the background
 ```
@@ -52,12 +53,16 @@ Open **http://localhost:8080** in your browser.
 If you prefer the manual flow, the tarball and helper scripts (`unpack.sh`, `start.sh`, `stop.sh`) are published side by side:
 
 ```sh
-./unpack.sh
+./unpack.sh                           # unpacks nexus-edge-*.tar.zst + verifies SHA256SUMS
 ./start.sh
 ./stop.sh
 ```
 
-All state lives under `./data` beside the release. To move it elsewhere, set `NEXUS_DATA_DIR`.
+In the manual flow the state directory is `./data` **beside** the release (so unpacking a newer release keeps the same data); on first run `start.sh` seeds it from the bundle's `data/nexus.db`. To move state elsewhere, set `NEXUS_DATA_DIR`.
+
+### Demo data and the FBD editor
+
+The bundle ships ready-to-restore demo backups under `demodata/` (see **What you see after install**). Desktop/demo builds (`WITH_FBD=1`) also include the IronPLC **FBD editor** (`bin/nexus-fbd`, launched with `./start_fbd.sh`); it needs a window server (`DISPLAY` / `WAYLAND_DISPLAY`).
 
 ## Edge Server (RK3588)
 
@@ -85,7 +90,7 @@ Or, if you use the NEXUS-OS repo directly:
 sudo sh /srv/nexus-os/scripts/n1_install_nexus.sh /path/to/nexus-edge-<version>-aarch64.tar.zst
 ```
 
-Or, with the bundle's own installer (the `/srv/nexus` layout):
+Or, with the bundle's own installer:
 
 ```sh
 sudo ./install.sh /path/to/nexus-edge-<version>-aarch64.tar.zst
@@ -97,6 +102,15 @@ Either way NEXUS is now a systemd service:
 systemctl status nexus.service
 journalctl -u nexus.service -f
 ```
+
+The two installers use slightly different layouts:
+
+| Installer | Release tree | State dir | Dashboard bind |
+| --- | --- | --- | --- |
+| `n1_install_nexus.sh` | `/srv/nexus/nexus-edge-<version>-<arch>/` + `/srv/nexus/current` symlink | `/srv/nexus/data` | `NEXUS_WEB_BIND=all` (LAN) |
+| `install.sh` | `/srv/nexus/releases/<version>/` + `/srv/nexus/current` symlink | `/var/lib/nexus` | loopback only |
+
+Both create the `nexus` service user and install `/etc/systemd/system/nexus.service`.
 
 ### 3. Reach the dashboard on the LAN
 
@@ -114,21 +128,23 @@ Then open `http://<server-ip>:8080` from another machine.
 
 ## First login
 
-The dashboard shows a login page. On a fresh install, log in with the default administrator account:
+The dashboard shows a login page. On a fresh install the installer stamps these demo accounts:
 
-| Username | Password |
-| --- | --- |
-| `admin` | `admin` |
+| Username | Password | Role |
+| --- | --- | --- |
+| `admin` | `admin` | administrator |
+| `operator` | `operator` | operator |
+| `demo` | `nexomation` | demo / read-only |
 
-Change the password straight away — the UI shows a **"default password"** badge and warns you until you do.
+Change the administrator password straight away — the UI shows a **"default password"** badge and warns you until you do.
 
-Additional users (operator, demo) and their roles are managed in **Settings → ACL & Auth**.
+Additional users and their roles are managed in **Settings → ACL & Auth**.
 
 ## What you see after install
 
 The bundle ships with a ready-made demo state (and demo backups under `demodata/`), so a fresh install can be populated without commissioning hardware: a set of EMS domains, commissioned devices, dashboards and simulations. You can explore it as-is, or clear it and commission your own devices.
 
-On first install the installer seeds the data directory from the bundle's `data/nexus.db` and stamps the default credentials and server identity. If an existing database has no EMS domains while the bundle ships some (a stale demo DB), the installer backs it up and re-seeds automatically. To force a reset to the bundled demo state at any time:
+On first install the installer seeds the data directory from the bundle's `data/nexus.db` and stamps the default credentials and server identity. If an existing database has no EMS domains while the bundle ships some (a stale demo DB), the installer backs it up to `nexus.db.pre-reseed-<timestamp>` and re-seeds automatically. To force a reset to the bundled demo state at any time:
 
 ```sh
 sudo NEXUS_RESEED=1 sh ./nexus-edge-<version>-aarch64/n1_install_nexus.sh
@@ -136,7 +152,18 @@ sudo NEXUS_RESEED=1 sh ./nexus-edge-<version>-aarch64/n1_install_nexus.sh
 
 ## Updating
 
-A new release is a new bundle. On the desktop, stop the daemon, unpack the new bundle and start again. On a server, run the installer again with the new bundle — it unpacks the new release and re-points the `current` symlink atomically:
+A new release is a new bundle. On the desktop, stop the daemon, unpack the new bundle and start again:
+
+```sh
+./stop.sh
+./nexus-edge-<new-version>-x86_64.run
+./nexus-edge-<new-version>-x86_64/start.sh
+```
+
+> [!NOTE]
+> In the `.run` flow the state lives inside the release directory, so a new release directory starts from its own bundled demo DB. To carry your state across desktop releases, set `NEXUS_DATA_DIR` to a stable path (e.g. `~/nexus/data`).
+
+On a server, run the installer again with the new bundle — it unpacks the new release and re-points the `current` symlink atomically:
 
 ```sh
 sudo sh /srv/nexus-os/scripts/n1_install_nexus.sh /path/to/nexus-edge-<new-version>-aarch64.tar.zst
@@ -150,5 +177,6 @@ You can also upload a bundle from the dashboard (**Settings → Upgrade**); NEXU
 
 - **Dashboard not responding right after start.** The Matter stack starts first; the web server binds a few seconds later. Wait ~5 seconds.
 - **Cannot reach the dashboard from another machine.** The dashboard binds loopback by default — set `NEXUS_WEB_BIND=all` (see above) and check your firewall allows port 8080.
-- **`slots: 0` in `/api/status`.** Expected on a fresh install with no devices: the bundle ships the catalog, not site instances. Add devices via the UI or restore a backup.
+- **EMS/SCADA menus are empty, or `slots: 0` in `/api/status`.** The data directory is empty or holds a stale demo DB (one without EMS domains). Re-run the installer — it detects and re-seeds a stale DB — or force a reset with `NEXUS_RESEED=1`. On the desktop, make sure you started from the release directory so the bundled `data/` is used.
 - **Port already in use.** Set `NEXUS_WEB_PORT` / `NEXUS_MATTER_PORT`.
+- **`start_nexus.sh` fails or the terminal hangs.** Make sure `setsid` is installed (`util-linux`). The launcher runs the daemon in a new session so it detaches cleanly.
