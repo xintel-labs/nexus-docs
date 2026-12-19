@@ -35,6 +35,22 @@ The editor has a **Test** button next to **Save**. It compiles the script and ru
 - **Warnings** such as an unknown warning/alarm name or a non-writable `uen.set(...)`.
 - The **status** the script set and the **writes** it attempted.
 
+It also **stamps a header** at the top of the script (replacing any previous one):
+
+```rhai
+// Name, Description, Scope, Default yes/no, Active Sliders yes/no
+// NEXUS Software Version 0.1.0, SIM API Version 2, Test passed 18.12.2026
+// -----------------------------------------------------------------------------
+```
+
+A failed test appends the error list below the header:
+
+```rhai
+// Test errors:
+//   - compile: Unexpected ';' (line 1, position 9)
+//   - set_warning: unknown warning "Nope"
+```
+
 The same check is available over the API, so a script can be validated before it is committed:
 
 ```sh

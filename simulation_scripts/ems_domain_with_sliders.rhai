@@ -1,4 +1,6 @@
-// EMS Domain with Sliders (v3)
+// EMS Domain with Sliders, Feed the UI slider inputs into the EMS domain metrics, Layer 1 and 3 EMS Controller, device, Default no, Active Sliders yes
+// NEXUS Software Version 0.1.0, SIM API Version 2, Test passed 19.12.2026
+// -----------------------------------------------------------------------------
 //
 // A full demo script for an EMS domain with sliders:
 //   * seeds the structured attributes so card summaries are populated;
