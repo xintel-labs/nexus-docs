@@ -32,15 +32,18 @@ Download the desktop bundle for your architecture from the release page:
 
 ### 2. Unpack and start
 
-The `.run` file is a self-extracting installer — one file, no separate scripts:
+The `.run` file is a self-extracting **unpacker** — one file, no separate scripts. It unpacks the bundle and verifies `SHA256SUMS`; it does not install a service:
 
 ```sh
 mkdir -p ~/nexus && cd ~/nexus
 ./nexus-edge-<version>-x86_64.run     # unpacks + verifies SHA256SUMS
+cd nexus-edge-<version>-x86_64
 ./start.sh                            # starts the daemon in the background
 ```
 
 Open **http://localhost:8080** in your browser.
+
+`start.sh` uses the bundle's own `data/` directory, which ships the seeded demo database — so the dashboard comes up populated.
 
 ```sh
 ./stop.sh                             # stop the daemon
@@ -62,11 +65,21 @@ On a server, run NEXUS as a systemd service so it starts on boot and survives re
 
 ### 1. Download the aarch64 bundle
 
-Download `nexus-edge-<version>-aarch64.tar.zst` from the release page and copy it to the server.
+Download `nexus-edge-<version>-aarch64.tar.zst` (or the `.run`) from the release page and copy it to the server.
 
 ### 2. Install
 
-If you use the NEXUS-OS scripts (recommended on an RK3588):
+> [!IMPORTANT]
+> The `.run` file only **unpacks** the bundle. On a server you must run an installer to seed the database, create the `nexus` service user and install the systemd unit.
+
+The bundle ships `n1_install_nexus.sh` (the NEXUS-OS installer). Unpack the bundle and run it:
+
+```sh
+sudo sh ./nexus-edge-<version>-aarch64.run          # unpacks into ./nexus-edge-<version>-aarch64
+sudo sh ./nexus-edge-<version>-aarch64/n1_install_nexus.sh
+```
+
+Or, if you use the NEXUS-OS repo directly:
 
 ```sh
 sudo sh /srv/nexus-os/scripts/n1_install_nexus.sh /path/to/nexus-edge-<version>-aarch64.tar.zst
@@ -114,6 +127,12 @@ Additional users (operator, demo) and their roles are managed in **Settings → 
 ## What you see after install
 
 The bundle ships with a ready-made demo state (and demo backups under `demodata/`), so a fresh install can be populated without commissioning hardware: a set of EMS domains, commissioned devices, dashboards and simulations. You can explore it as-is, or clear it and commission your own devices.
+
+On first install the installer seeds the data directory from the bundle's `data/nexus.db` and stamps the default credentials and server identity. If an existing database has no EMS domains while the bundle ships some (a stale demo DB), the installer backs it up and re-seeds automatically. To force a reset to the bundled demo state at any time:
+
+```sh
+sudo NEXUS_RESEED=1 sh ./nexus-edge-<version>-aarch64/n1_install_nexus.sh
+```
 
 ## Updating
 
