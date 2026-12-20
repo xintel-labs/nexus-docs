@@ -6,7 +6,7 @@
     "light": "assets/nexus-logo.svg",
     "dark": "assets/nexus-logo.svg"
   },
-  "favicon": "assets/nexus-logo.svg",
+  "favicon": "assets/nexus-docs-logo.svg",
   "theme": {
     "primary": "#2f9e8f"
   },
