@@ -8,14 +8,16 @@ NEXUS ships as a single, self-contained release bundle. It needs no internet acc
 There are two ways to run it:
 
 - **Linux Desktop** — try NEXUS on your own workstation. One command to unpack, one to start; the dashboard opens on `http://localhost:8080`.
-- **Edge Server** — a permanent installation on an RK3588 (or any aarch64/amd64 Linux server). NEXUS runs as a systemd service, starts on boot, and is reachable on your LAN.
+- **Edge Server** — a permanent installation on an `x86_64` or `aarch64` Linux server. The edge installer is a single script that unpacks the bundle, installs it as a systemd service, and starts it. The dashboard is reachable on `http://<your-server-ip>:8080`.
+
+The edge installer is designed for a Rockchip RK3588 SBC (single-board computer) like the [Radxa Rock 5B](https://radxa.com/products/rock5/5b/) or [NanoPi R6S ("R6S")](https://wiki.friendlyelec.com/wiki/index.php/NanoPi_R6S), but it also works on any `x86_64` (Intel/AMD CPU) or `aarch64` (ARM chip) Linux server. NEXUS runs as a systemd service, starts on boot, and is reachable on your LAN.
 
 > [!NOTE]
 > **Prototype.** NEXUS is an early prototype. Treat it as a work in progress and only expose it on a trusted network.
 
 ## Requirements
 
-- A Linux machine: **x86_64** (desktop) or **aarch64** (RK3588 edge).
+- A Linux machine: **x86_64** (Intel/AMD CPU) or **aarch64** (ARM CPU, e.g. Rockchip as RK3588).
 - `bash`, `tar`, `zstd` and (optionally) `sha256sum` to unpack the bundle.
 - `setsid` (from `util-linux`) for the desktop launcher.
 - Two free ports: **8080** (dashboard) and **5540** (Matter). If you enable CONNEX, the sidecar uses **8137** and the Holochain admin port **4444**.
@@ -28,10 +30,31 @@ On a desktop NEXUS is for testing and playing around: it runs as your user proce
 
 ### 1. Download the bundle
 
-Download the desktop bundle for your architecture from the release page:
+Download the desktop bundle for your architecture from the [release page](https://github.com/xintel-labs/nexus-os/releases) and unpack it, or use one of the following methods:
 
-- `nexus-edge-<version>-x86_64.tar.zst` — the release tarball
-- `nexus-edge-<version>-x86_64.run` — the same bundle as a one-file self-extractor
+#### Method 1 for `x86_64` (Intel/AMD CPU)
+
+Replace `<version>` with the latest release, e.g. `0.x.x`.
+
+```sh
+mkdir -p ~/nexus && cd ~/nexus
+wget https://github.com/xintel-labs/nexus-os/releases/download/nexus-edge-<version>/nexus-edge-<version>-x86_64.run
+```
+
+The download gets:
+
+- `nexus-edge-<version>-x86_64.run` — a one-file self-extractor
+
+#### Method 2 (with gh) for `x86_64` (Intel/AMD CPU)
+
+This method installs `gh` and downloads the latest bundle. You need `sudo` rights to install `gh` and `zstd`.
+
+```sh
+sudo apt install gh
+mkdir -p ~/nexus && cd ~/nexus
+TAG=$(gh release list --repo xintel-labs/nexus-os --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName')
+gh release download "$TAG" --repo xintel-labs/nexus-os --pattern '*x86_64.tar.zst' --clobber
+```
 
 ### 2. Install and start
 
@@ -101,10 +124,10 @@ journalctl -u nexus.service -f
 
 The two installers use slightly different layouts:
 
-| Installer | Release tree | State dir | Dashboard bind |
-| --- | --- | --- | --- |
-| `install_as_service.sh` | `/srv/nexus/releases/<version>/` + `/srv/nexus/current` symlink | `/var/lib/nexus` | loopback only |
-| `n1_install_nexus.sh` | `/srv/nexus/nexus-edge-<version>-<arch>/` + `/srv/nexus/current` symlink | `/srv/nexus/data` | `NEXUS_WEB_BIND=all` (LAN) |
+| Installer               | Release tree                                                             | State dir         | Dashboard bind             |
+| ----------------------- | ------------------------------------------------------------------------ | ----------------- | -------------------------- |
+| `install_as_service.sh` | `/srv/nexus/releases/<version>/` + `/srv/nexus/current` symlink          | `/var/lib/nexus`  | loopback only              |
+| `n1_install_nexus.sh`   | `/srv/nexus/nexus-edge-<version>-<arch>/` + `/srv/nexus/current` symlink | `/srv/nexus/data` | `NEXUS_WEB_BIND=all` (LAN) |
 
 Both create the `nexus` service user and install `/etc/systemd/system/nexus.service`.
 
@@ -126,11 +149,11 @@ Then open `http://<server-ip>:8080` from another machine.
 
 The dashboard shows a login page. On a fresh install the installer stamps these demo accounts:
 
-| Username | Password | Role |
-| --- | --- | --- |
-| `admin` | `admin` | administrator |
-| `operator` | `operator` | operator |
-| `demo` | `nexomation` | demo / read-only |
+| Username   | Password     | Role             |
+| ---------- | ------------ | ---------------- |
+| `admin`    | `admin`      | administrator    |
+| `operator` | `operator`   | operator         |
+| `demo`     | `nexomation` | demo / read-only |
 
 Change the administrator password straight away — the UI shows a **"default password"** badge and warns you until you do.
 

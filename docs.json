@@ -35,6 +35,14 @@
         { "title": "Simulations", "href": "/simulations" },
         { "title": "Settings & Maintenance", "href": "/settings" }
       ]
+    },
+    {
+      "group": "Legal",
+      "icon": "scale-balanced",
+      "pages": [
+        { "title": "Licensing", "href": "/nexus-licensing" },
+        { "title": "Sponsorship", "href": "/nexus-sponsorship-model" }
+      ]
     }
   ]
 }

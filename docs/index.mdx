@@ -3,10 +3,18 @@ title: Introduction
 description: What NEXUS is, what it can do, and how to use this guide.
 ---
 
-NEXUS is a local-first energy management and home or building automation platform that brings your devices, energy flows and automation together in one dashboard. It runs on your own hardware and needs no cloud account.
+NEXUS is a next-generation process logic control and energy management system. It is used for local-first distributed energy management and home or building automation systems. It brings your devices, energy flows and automation together in one dashboard. It runs on your own hardware and needs no cloud account.
+
+NEXUS is built around several industrial automation protocols and libraries, such as Matter(TM), OCPP and Modbus. Custom automations are written in IEC 61131-3 standard Structured Text (ST) language or in the NEXUS graphical FBD Editor and are running on the built-in IronPLC runtime. 
+
+- [**Matter** IoT Standard](https://en.wikipedia.org/wiki/Matter_(standard))
+- [**OCPP** Open Charge Point Protocol](https://en.wikipedia.org/wiki/Open_Charge_Point_Protocol)
+- [**Modbus** Fieldbus Protocol](https://en.wikipedia.org/wiki/Modbus)
+- [**IEC 61131-3**  Standard to programming Programmable Logic Controllers (PLC)](https://en.wikipedia.org/wiki/IEC_61131-3)
+- [**IronPLC**](https://www.ironplc.com) is the Open-Source IEC 61131-3 runtime of NEXUS
 
 > [!NOTE]
-> **Prototype.** This is an early prototype, not a finished product. It runs on your own Linux hardware, as your workstation, and is meant for trying out ideas, so treat everything here as a work in progress.
+> **Prototype.** This is an early prototype, not a finished product. It runs on your own Linux hardware, as your workstation, and is meant to explore the NEXUS framework, so treat everything here as a work in progress.
 
 ## What you can do with NEXUS
 
@@ -14,16 +22,24 @@ NEXUS is a local-first energy management and home or building automation platfor
 - Manage energy so your site balances what it produces and consumes.
 - Use SCADA views — a supervisory canvas of your site.
 - Connect and commission devices.
+- Play around with IEC 61131-3 programming
 - Monitor logs and alarms.
 - Back up and restore the system.
 
 ## How to use this guide
 
-Start with [Getting Started](/getting-started) to open the dashboard and find your way around. Then take the tour in [The Dashboard](/dashboard) to learn the main areas. When you are ready to tune how your site uses energy, read [Energy Management](/energy-management). For backups, alarms and day-to-day upkeep, see [Settings & Maintenance](/settings).
+Start with [installation](/installation). Once it is running, head to [Getting Started](/getting-started) to open the dashboard and find your way around. Then take the tour in [The Dashboard](/dashboard) to learn the main areas. When you are ready to tune how your site uses energy, read [Energy Management](/energy-management). For backups, alarms and day-to-day upkeep, see [Settings & Maintenance](/settings).
+
+## License & Sponsorship
+
+See [NEXUS Licensing](/nexus-licensing) for details on the planned FSL-1.1-ALv2 license and our [sponsorship model](/nexus-sponsorship-model) (for larger deployments once NEXUS reaches usable Alpha Release Software, or ARS).
 
 ## Related
 
 <CardGroup cols={2}>
+    <Card title="Installation" icon="gear" href="/installation">
+      Install it on your own workstation or server.
+    </Card>
   <Card title="Getting Started" icon="rocket" href="/getting-started">
     Open the dashboard and get familiar with the layout and main menu.
   </Card>
@@ -32,8 +48,5 @@ Start with [Getting Started](/getting-started) to open the dashboard and find yo
   </Card>
   <Card title="Energy Management" icon="bolt" href="/energy-management">
     Balance what your site produces and consumes.
-  </Card>
-  <Card title="Settings & Maintenance" icon="gear" href="/settings">
-    Back up your system, review alarms and keep things running.
   </Card>
 </CardGroup>
