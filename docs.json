@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.page/schema.json",
-  "name": "NEXUS",
+  "name": "NEXUS User Guide",
   "description": "NEXUS user guide: what NEXUS does and how to use it.",
   "logo": {
     "light": "assets/nexus-logo.svg",
