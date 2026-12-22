@@ -90,7 +90,7 @@ cd nexus-edge-<version>-x86_64
 
 The bundle ships ready-to-restore demo backups under `demodata/` (see **What you see after install**). Desktop/demo builds (`WITH_FBD=1`) also include the IronPLC **FBD editor** (`bin/nexus-fbd`, launched with `./start_fbd.sh`); it needs a window server (`DISPLAY` / `WAYLAND_DISPLAY`).
 
-## Edge Server (RK3588)
+## Edge Server (Headless)
 
 On a server, run NEXUS as a systemd service so it starts on boot and survives reboots. The installer unpacks the bundle, creates a dedicated `nexus` user (never root), installs the service, and makes the dashboard reachable on your LAN.
 
@@ -153,7 +153,7 @@ The dashboard shows a login page. On a fresh install the installer stamps these 
 | ---------- | ------------ | ---------------- |
 | `admin`    | `admin`      | administrator    |
 | `operator` | `operator`   | operator         |
-| `demo`     | `nexomation` | demo / read-only |
+| `demo`     | `demo`       | demo / read-only |
 
 Change the administrator password straight away — the UI shows a **"default password"** badge and warns you until you do.
 
